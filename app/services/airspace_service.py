@@ -10,10 +10,11 @@ import os
 from typing import Any, Dict, List, Optional, Tuple
 
 from openair import parse_file
+from openair.geojson import convert_airspace_to_geojson
+from openair.kml import convert_airspace_to_kml
+from openair.model import convert_raw_airspace
 
-from app.model.openair_types import convert_raw_airspace
 from app.utils.file_utils import get_default_airspace_path
-from app.utils.geojson_converter import convert_airspace_to_geojson
 from app.utils.logging_utils import debug_log, info_log
 
 
@@ -200,7 +201,7 @@ class AirspaceService:
         )
 
     def export_to_kml(self, filepath: Optional[str] = None) -> str:
-        """Export loaded airspaces to a KML file using the kml_converter utility.
+        """Export loaded airspaces to a KML file with `openair.kml`.
 
         Args:
             filepath (str, optional): Path to save the KML file. If None, returns KML as string.
@@ -208,8 +209,6 @@ class AirspaceService:
         Returns:
             str: The KML as a string (if filepath is None), otherwise the filepath.
         """
-        from app.utils.kml_converter import convert_airspace_to_kml
-
         airspaces, _ = self.get_cached_data()
         if not airspaces:
             airspaces, _ = self.load_airspace_data()

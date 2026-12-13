@@ -24,11 +24,16 @@ function escapeHtml(str) {
     }[c]));
 }
 
+// An airspace without an AN line has a null name in the GeoJSON
+function airspaceName(props) {
+    return props.name ?? 'Unnamed airspace';
+}
+
 // Generate airspace info HTML (used for both popup and info panel)
 function generateAirspaceInfoHTML(props) {
     return `
         <div>
-            <h6 class="airspace-class class-${escapeHtml(props.class)}">${escapeHtml(props.name)}<br>Class ${escapeHtml(props.class)}</h6>
+            <h6 class="airspace-class class-${escapeHtml(props.class)}">${escapeHtml(airspaceName(props))}<br>Class ${escapeHtml(props.class)}</h6>
             <p>
                 <strong>Lower:</strong> ${escapeHtml(props.lowerBound)}<br>
                 <strong>Upper:</strong> ${escapeHtml(props.upperBound)}
@@ -136,7 +141,7 @@ function generateStackedListHTML(features) {
             <div class="stacked-item" onclick="zoomToFeature(${feature._idx})" title="Zoom to airspace">
                 <span class="stacked-color" style="background:${color}"></span>
                 <div class="stacked-text">
-                    <div class="stacked-name">${escapeHtml(props.name)}</div>
+                    <div class="stacked-name">${escapeHtml(airspaceName(props))}</div>
                     <div class="stacked-bounds">Class ${escapeHtml(props.class)} &middot; ${escapeHtml(props.lowerBound)} &ndash; ${escapeHtml(props.upperBound)}</div>
                 </div>
             </div>`;

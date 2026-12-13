@@ -201,7 +201,7 @@ function renderSideView(latlng, ground, features, note) {
         const badgeY = Math.max(yTop + h / 2, yTop + 10);
         svg += `<circle cx="${x + barW / 2}" cy="${badgeY}" r="9" fill="${color}"/>`;
         svg += `<text x="${x + barW / 2}" y="${badgeY + 3.5}" text-anchor="middle" class="sideview-badge">${i + 1}</text>`;
-        svg += `<title>${escapeHtml(p.name)} (Class ${escapeHtml(p.class)})\n${escapeHtml(p.lowerBound)} \u2013 ${escapeHtml(p.upperBound)}</title>`;
+        svg += `<title>${escapeHtml(airspaceName(p))} (Class ${escapeHtml(p.class)})\n${escapeHtml(p.lowerBound)} \u2013 ${escapeHtml(p.upperBound)}</title>`;
         svg += `</g>`;
     });
 
@@ -219,7 +219,7 @@ function renderSideView(latlng, ground, features, note) {
                 <div class="sideview-item" onclick="zoomToFeature(${f._idx})" title="Zoom to airspace">
                     <span class="sideview-item-badge" style="background:${color}">${i + 1}</span>
                     <div class="stacked-text">
-                        <div class="stacked-name">${escapeHtml(p.name)} <span class="sideview-class">Class ${escapeHtml(p.class)}</span></div>
+                        <div class="stacked-name">${escapeHtml(airspaceName(p))} <span class="sideview-class">Class ${escapeHtml(p.class)}</span></div>
                         <div class="stacked-bounds">${describeBounds(p, groundM)}</div>
                     </div>
                 </div>`;

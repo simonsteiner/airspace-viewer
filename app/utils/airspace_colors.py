@@ -1,40 +1,13 @@
-"""Centralized airspace color configuration.
+"""CSS, JavaScript and legend generated from the airspace color palette.
 
-This module defines the color scheme for different airspace classes,
-providing a single source of truth for all components (Python, JavaScript, CSS).
+The palette itself (`AIRSPACE_COLORS`, `DEFAULT_COLOR`) lives in
+`openair.colors`, which the GeoJSON and KML exports also write from;
+this module turns it into what the web page needs.
 """
 
+from openair.colors import AIRSPACE_COLORS, DEFAULT_COLOR
+
 from app.utils.logging_utils import debug_log, info_log
-
-# Airspace class color mapping
-AIRSPACE_COLORS = {
-    "A": "#2196f3",  # Blue
-    "B": "#00bcd4",  # Cyan
-    "C": "#3f51b5",  # Indigo
-    "D": "#9c27b0",  # Purple
-    "E": "#e91e63",  # Pink
-    "CTR": "#f44336",  # Red
-    "Restricted": "#ffc107",  # Amber
-    "Danger": "#4caf50",  # Green
-    "Prohibited": "#ff5722",  # Deep Orange
-    "GliderProhibited": "#ff5722",  # Deep Orange
-    "WaveWindow": "#607d8b",  # Blue Grey
-}
-
-# Default color for unknown airspace classes
-DEFAULT_COLOR = "#999999"  # Grey
-
-
-def get_airspace_color(airspace_class: str) -> str:
-    """Get the color code for a given airspace class.
-
-    Args:
-        airspace_class (str): The airspace class identifier (e.g., 'A', 'B', 'CTR').
-
-    Returns:
-        str: The corresponding hex color code. Returns the default color if the class is unknown.
-    """
-    return AIRSPACE_COLORS.get(airspace_class, DEFAULT_COLOR)
 
 
 def generate_css_classes() -> str:
