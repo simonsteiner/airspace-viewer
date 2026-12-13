@@ -10,6 +10,7 @@ GeoJSON:
 
 - **Rings run counterclockwise,** as RFC 7946 asks: 2,016 rings were reversed; 532 geometries are unchanged. The shapes and every property are the same.
 - **An airspace without `AN` has `"name": null`** instead of `""`, and is described as `Unnamed airspace`. The browser prints `Unnamed airspace` for it. None of the example files has one.
+- **A shape across the antimeridian is cut** into a `MultiPolygon` (a `MultiLineString` for a line obstacle), one part per side, as RFC 7946 asks. The browser's click lookup (`featurePolygons()` in `app/static/js/airspace.js`) reads both types, so such an airspace is found on either side of 180 degrees. None of the example files crosses it.
 - **`AC UNC` airspaces with an `AY` type are classed by that type,** such as `FIS` instead of `UNC` (see ADR 0001). None of the example files has one; the statistics of all 14 are unchanged.
 
 KML:
