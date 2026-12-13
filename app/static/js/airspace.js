@@ -24,11 +24,16 @@ function escapeHtml(str) {
     }[c]));
 }
 
+// An airspace without an AN line has a null name in the GeoJSON
+function airspaceName(props) {
+    return props.name ?? 'Unnamed airspace';
+}
+
 // Generate airspace info HTML (used for both popup and info panel)
 function generateAirspaceInfoHTML(props) {
     return `
         <div>
-            <h6 class="airspace-class class-${escapeHtml(props.class)}">${escapeHtml(props.name)}<br>Class ${escapeHtml(props.class)}</h6>
+            <h6 class="airspace-class class-${escapeHtml(props.class)}">${escapeHtml(airspaceName(props))}<br>Class ${escapeHtml(props.class)}</h6>
             <p>
                 <strong>Lower:</strong> ${escapeHtml(props.lowerBound)}<br>
                 <strong>Upper:</strong> ${escapeHtml(props.upperBound)}
@@ -91,15 +96,27 @@ function pointInRing(lng, lat, ring) {
     return inside;
 }
 
-function featureContainsPoint(feature, latlng) {
-    if (!feature.geometry || feature.geometry.type !== 'Polygon') return false;
-    const rings = feature.geometry.coordinates;
+// The polygons of an area feature, each a list of rings. A shape that crosses
+// 180 degrees of longitude comes cut into a MultiPolygon, one part per side.
+function featurePolygons(feature) {
+    const geometry = feature.geometry;
+    if (!geometry) return [];
+    if (geometry.type === 'Polygon') return [geometry.coordinates];
+    if (geometry.type === 'MultiPolygon') return geometry.coordinates;
+    return []; // LineString and MultiLineString are line obstacles, not areas
+}
+
+function polygonContainsPoint(rings, latlng) {
     if (!rings.length || !pointInRing(latlng.lng, latlng.lat, rings[0])) return false;
     // Point must not fall into a hole
     for (let i = 1; i < rings.length; i++) {
         if (pointInRing(latlng.lng, latlng.lat, rings[i])) return false;
     }
     return true;
+}
+
+function featureContainsPoint(feature, latlng) {
+    return featurePolygons(feature).some((rings) => polygonContainsPoint(rings, latlng));
 }
 
 // All airspaces whose polygon contains the given point
@@ -136,7 +153,7 @@ function generateStackedListHTML(features) {
             <div class="stacked-item" onclick="zoomToFeature(${feature._idx})" title="Zoom to airspace">
                 <span class="stacked-color" style="background:${color}"></span>
                 <div class="stacked-text">
-                    <div class="stacked-name">${escapeHtml(props.name)}</div>
+                    <div class="stacked-name">${escapeHtml(airspaceName(props))}</div>
                     <div class="stacked-bounds">Class ${escapeHtml(props.class)} &middot; ${escapeHtml(props.lowerBound)} &ndash; ${escapeHtml(props.upperBound)}</div>
                 </div>
             </div>`;
@@ -193,8 +210,8 @@ function addAirspaces() {
         // Sort airspaces
         const sortedFeatures = [...geojsonData.features].sort((a, b) => {
             // Circles (smaller features) should be on top
-            const aIsCircle = a.geometry.type === 'Polygon' && isCircleFeature(a);
-            const bIsCircle = b.geometry.type === 'Polygon' && isCircleFeature(b);
+            const aIsCircle = isCircleFeature(a);
+            const bIsCircle = isCircleFeature(b);
 
             if (aIsCircle && !bIsCircle) return 1;
             if (!aIsCircle && bIsCircle) return -1;
@@ -223,7 +240,7 @@ function addAirspaces() {
 
 // Helper function to detect if a polygon feature represents a circle
 function isCircleFeature(feature) {
-    if (feature.geometry.type !== 'Polygon') return false;
-    const coords = feature.geometry.coordinates[0];
-    return coords.length > 30; // Circles are approximated with many points
+    // Circles are approximated with many points, split over the parts of a cut one
+    const points = featurePolygons(feature).reduce((n, rings) => n + rings[0].length, 0);
+    return points > 30;
 }

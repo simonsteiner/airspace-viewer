@@ -55,7 +55,6 @@ rumdl
 rvben
 sideview
 simonsteiner
-simplekml
 superfly
 testpaths
 topojson

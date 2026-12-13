@@ -38,7 +38,7 @@ def test_upload_maps_classes_and_colors(client: FlaskClient) -> None:
     assert props["Restricted V2"]["class"] == "Restricted"
     assert props["Unknown Class"]["class"] == "FOO"
     assert props["Unknown Class"]["color"] == "#999999"
-    assert props[""]["class"] == "D"
+    assert props[None]["class"] == "D"
 
     assert client.get("/api/stats").get_json() == {
         "total_airspaces": 6,
